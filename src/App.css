@@ -2158,8 +2158,14 @@
   width: 100%;
   max-width: 480px;
   margin: 0 auto;
-  padding: 2rem;
+  padding: 1.5rem 1.15rem;
   text-align: center;
+}
+
+@media (min-width: 640px) {
+  .abby-patch__auth-card {
+    padding: 2rem;
+  }
 }
 
 .abby-patch__auth-logo {
@@ -2191,6 +2197,7 @@
   max-width: 100%;
   box-sizing: border-box;
   text-align: left;
+  min-height: 2.85rem;
 }
 
 .abby-patch__role-picker {
@@ -2213,6 +2220,13 @@
   align-items: flex-start;
   cursor: pointer;
   line-height: 1.4;
+  min-height: 2.75rem;
+  padding: 0.35rem 0;
+}
+
+.abby-patch__auth-form .abby-patch__button {
+  min-height: 2.85rem;
+  width: 100%;
 }
 
 .abby-patch__auth-error {
@@ -2264,6 +2278,23 @@
 
 .abby-patch__button--secondary:hover {
   background: rgba(61, 46, 38, 0.06);
+}
+
+.abby-patch__button--danger {
+  background: linear-gradient(180deg, #8b5a4a 0%, #6b3f34 100%);
+  box-shadow:
+    0 3px 10px rgba(107, 63, 52, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.abby-patch__button--danger:hover {
+  box-shadow:
+    0 5px 14px rgba(107, 63, 52, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.abby-patch__button--danger:disabled {
+  opacity: 0.55;
 }
 
 /* Header account bar */
@@ -2460,6 +2491,7 @@
 /* Store portal */
 .abby-patch__store-page {
   align-items: flex-start;
+  padding: 1.25rem 0.9rem 2.5rem;
 }
 
 .abby-patch__store-shell {
@@ -2473,10 +2505,13 @@
 
 .abby-patch__store-topbar {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 1rem;
-  align-items: flex-start;
+  align-items: stretch;
+}
+
+.abby-patch__store-topbar-copy {
+  min-width: 0;
 }
 
 .abby-patch__store-kicker {
@@ -2491,8 +2526,9 @@
 .abby-patch__store-heading {
   margin: 0.25rem 0 0.5rem;
   font-family: 'Libre Baskerville', Georgia, serif;
-  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-size: clamp(1.55rem, 5vw, 2.1rem);
   color: var(--brown);
+  line-height: 1.2;
 }
 
 .abby-patch__store-lede {
@@ -2502,23 +2538,65 @@
   line-height: 1.5;
 }
 
+.abby-patch__store-actions {
+  margin-top: 0;
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.abby-patch__store-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.85rem;
+  text-align: center;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.abby-patch__store-touch-btn {
+  min-height: 2.75rem;
+  min-width: 7.5rem;
+  padding: 0.65rem 1rem;
+  font-size: 0.9rem;
+}
+
 .abby-patch__store-steps {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  flex-direction: column;
+  gap: 0.55rem;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
 .abby-patch__store-steps li {
-  padding: 0.45rem 0.75rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.7rem 0.85rem;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 12px;
   background: rgba(255, 255, 255, 0.55);
   color: var(--brown-mid);
-  font-size: 0.85rem;
+  font-size: 0.92rem;
   font-weight: 600;
+  line-height: 1.35;
+}
+
+.abby-patch__store-step-num {
+  flex: 0 0 1.55rem;
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--brown);
+  color: var(--cream);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .abby-patch__store-steps li.is-active {
@@ -2553,6 +2631,20 @@
   text-align: left;
 }
 
+.abby-patch__store-form .abby-patch__input-group input,
+.abby-patch__store-account-delete .abby-patch__input-group input {
+  min-height: 2.85rem;
+  font-size: 1rem;
+}
+
+.abby-patch__store-file-input {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 0.65rem 0;
+  font-size: 1rem;
+}
+
 .abby-patch__store-color-picker {
   display: flex;
   flex-wrap: wrap;
@@ -2575,6 +2667,7 @@
   text-align: center;
   color: var(--brown-mid);
   font-size: 0.95rem;
+  padding-bottom: env(safe-area-inset-bottom, 0);
 }
 
 .abby-patch__store-portal {
@@ -2592,35 +2685,83 @@
 
 .abby-patch__store-fabric-list {
   list-style: none;
-  margin: 0;
+  margin: 0.75rem 0 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
 }
 
 .abby-patch__store-fabric-card {
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 10px;
   overflow: hidden;
   background: #fff;
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  align-items: stretch;
 }
 
 .abby-patch__store-fabric-card img {
   width: 100%;
+  height: 100%;
+  min-height: 96px;
   aspect-ratio: 1;
   object-fit: cover;
   display: block;
 }
 
-.abby-patch__store-fabric-card div {
-  padding: 0.5rem 0.65rem;
-  font-size: 0.9rem;
+.abby-patch__store-fabric-card-body {
+  padding: 0.7rem 0.8rem 0.85rem;
+  font-size: 0.92rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
 }
 
-.abby-patch__store-fabric-card p {
-  margin: 0.25rem 0 0;
+.abby-patch__store-fabric-card-body p {
+  margin: 0;
   color: var(--brown-mid);
+  line-height: 1.4;
+}
+
+.abby-patch__store-fabric-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.35rem;
+}
+
+.abby-patch__store-fabric-confirm {
+  margin-top: 0.25rem;
+  padding: 0.65rem 0.7rem;
+  border-radius: 8px;
+  background: rgba(107, 63, 52, 0.08);
+  border: 1px solid rgba(107, 63, 52, 0.22);
+}
+
+.abby-patch__store-fabric-confirm p {
+  margin: 0 0 0.55rem;
+  color: var(--brown);
+  font-weight: 600;
+}
+
+.abby-patch__store-danger {
+  border-color: rgba(107, 63, 52, 0.35);
+}
+
+.abby-patch__store-account-delete {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: 0.35rem;
+}
+
+.abby-patch__store-account-delete-warning {
+  margin: 0;
+  color: var(--brown-mid);
+  line-height: 1.45;
 }
 
 .abby-patch__demo-banner {
@@ -2639,6 +2780,81 @@
 
 .abby-patch__demo-card .abby-patch__button {
   margin-top: 0.35rem;
+}
+
+@media (min-width: 640px) {
+  .abby-patch__store-page {
+    padding: 2rem 1.25rem 3rem;
+  }
+
+  .abby-patch__store-topbar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .abby-patch__store-actions {
+    width: auto;
+    max-width: 16rem;
+    justify-content: flex-end;
+  }
+
+  .abby-patch__store-steps {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .abby-patch__store-steps li {
+    flex: 1 1 10.5rem;
+  }
+
+  .abby-patch__store-fabric-list {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+
+  .abby-patch__store-fabric-card {
+    grid-template-columns: 1fr;
+  }
+
+  .abby-patch__store-fabric-card img {
+    min-height: 0;
+    height: auto;
+  }
+}
+
+@media (max-width: 639px) {
+  .abby-patch__store-action-btn {
+    width: 100%;
+  }
+
+  .abby-patch__store-actions .abby-patch__user-email {
+    width: 100%;
+    word-break: break-word;
+  }
+
+  .abby-patch__motif-toolbar .abby-patch__tool-button {
+    flex: 1 1 calc(50% - 0.5rem);
+    min-height: 2.75rem;
+  }
+
+  .abby-patch__motif-stage {
+    max-width: 100%;
+  }
+
+  .abby-patch__motif-sizes {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 900px) {
+  .abby-patch__store-shell {
+    max-width: 860px;
+  }
+
+  .abby-patch__store-actions {
+    max-width: 18rem;
+  }
 }
 
 

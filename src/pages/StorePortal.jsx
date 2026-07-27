@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useHref } from 'react-router-dom';
+import { Link, Navigate, useHref, useNavigate } from 'react-router-dom';
 import logo from '../assets/abby-patch-logo.png';
 import FabricMotifEditor from '../components/FabricMotifEditor';
 import { useAuth } from '../context/AuthContext';
 import { cropImageToBlob } from '../utils/fabricMotif';
 import {
   createFabric,
+  deleteFabricWithImage,
   fetchFabricsForStore,
   mapFabricRow,
   uploadFabricImage,
@@ -13,7 +14,8 @@ import {
 import { createStore, fetchStoreByOwner, updateStore } from '../utils/supabase/stores';
 
 export default function StorePortal() {
-  const { user, profile, signOut } = useAuth();
+  const { user, profile, signOut, deleteAccount } = useAuth();
+  const navigate = useNavigate();
   const demoHref = useHref('/store/demo');
   const motifImageRef = useRef(null);
   const [store, setStore] = useState(null);
@@ -21,6 +23,11 @@ export default function StorePortal() {
   const [loading, setLoading] = useState(true);
   const [savingStore, setSavingStore] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [deletingFabricId, setDeletingFabricId] = useState(null);
+  const [confirmDeleteFabricId, setConfirmDeleteFabricId] = useState(null);
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [showAccountDelete, setShowAccountDelete] = useState(false);
+  const [accountConfirmText, setAccountConfirmText] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -190,11 +197,51 @@ export default function StorePortal() {
     }
   };
 
+  const handleDeleteFabric = async (fabric) => {
+    setDeletingFabricId(fabric.id);
+    setError('');
+    setNotice('');
+
+    try {
+      await deleteFabricWithImage(fabric);
+      setFabrics((prev) => prev.filter((item) => item.id !== fabric.id));
+      setConfirmDeleteFabricId(null);
+      setNotice(`Removed “${fabric.name}” from your catalog.`);
+    } catch (deleteError) {
+      setError(deleteError.message || 'Unable to delete fabric.');
+    } finally {
+      setDeletingFabricId(null);
+    }
+  };
+
+  const accountConfirmTarget = (store?.store_name || user?.email || 'DELETE').trim();
+  const accountConfirmMatches =
+    accountConfirmText.trim().toLowerCase() === accountConfirmTarget.toLowerCase();
+
+  const handleDeleteAccount = async () => {
+    if (!accountConfirmMatches) {
+      setError(`Type “${accountConfirmTarget}” to confirm account deletion.`);
+      return;
+    }
+
+    setDeletingAccount(true);
+    setError('');
+    setNotice('');
+
+    try {
+      await deleteAccount();
+      navigate('/', { replace: true });
+    } catch (deleteError) {
+      setError(deleteError.message || 'Unable to delete account.');
+      setDeletingAccount(false);
+    }
+  };
+
   return (
     <div className="abby-patch abby-patch__store-page">
       <div className="abby-patch__store-shell">
         <header className="abby-patch__store-topbar">
-          <div>
+          <div className="abby-patch__store-topbar-copy">
             <img src={logo} alt="The Abby Patch" className="abby-patch__logo" />
             <p className="abby-patch__store-kicker">Store account</p>
             <h1 className="abby-patch__store-heading">Shop dashboard</h1>
@@ -203,19 +250,19 @@ export default function StorePortal() {
               on their quilt.
             </p>
           </div>
-          <div className="abby-patch__header-actions">
+          <div className="abby-patch__header-actions abby-patch__store-actions">
             <a
               href={demoHref}
               target="_blank"
               rel="noreferrer"
-              className="abby-patch__button"
+              className="abby-patch__button abby-patch__store-action-btn"
             >
               Open demo designer
             </a>
             <span className="abby-patch__user-email">{user?.email}</span>
             <button
               type="button"
-              className="abby-patch__button abby-patch__button--secondary"
+              className="abby-patch__button abby-patch__button--secondary abby-patch__store-action-btn"
               onClick={signOut}
             >
               Sign out
@@ -233,17 +280,37 @@ export default function StorePortal() {
             href={demoHref}
             target="_blank"
             rel="noreferrer"
-            className="abby-patch__button"
+            className="abby-patch__button abby-patch__store-action-btn"
           >
             Open demo designer in a new tab
           </a>
         </section>
 
         <ol className="abby-patch__store-steps">
-          <li>Save your store profile</li>
-          <li>Upload a fabric photo</li>
-          <li>Eyedrop the main color and box one print repeat</li>
-          <li>Enter that print’s size in inches</li>
+          <li>
+            <span className="abby-patch__store-step-num" aria-hidden="true">
+              1
+            </span>
+            <span>Save your store profile</span>
+          </li>
+          <li>
+            <span className="abby-patch__store-step-num" aria-hidden="true">
+              2
+            </span>
+            <span>Upload a fabric photo</span>
+          </li>
+          <li>
+            <span className="abby-patch__store-step-num" aria-hidden="true">
+              3
+            </span>
+            <span>Eyedrop the main color and box one print repeat</span>
+          </li>
+          <li>
+            <span className="abby-patch__store-step-num" aria-hidden="true">
+              4
+            </span>
+            <span>Enter that print’s size in inches</span>
+          </li>
         </ol>
 
         {loading ? (
@@ -262,6 +329,7 @@ export default function StorePortal() {
                     id="store-name"
                     value={storeName}
                     onChange={(event) => setStoreName(event.target.value)}
+                    autoComplete="organization"
                     required
                   />
                 </div>
@@ -271,6 +339,7 @@ export default function StorePortal() {
                     id="store-address"
                     value={address}
                     onChange={(event) => setAddress(event.target.value)}
+                    autoComplete="street-address"
                     required
                   />
                 </div>
@@ -279,12 +348,18 @@ export default function StorePortal() {
                   <input
                     id="store-email"
                     type="email"
+                    inputMode="email"
+                    autoComplete="email"
                     value={storeEmail}
                     onChange={(event) => setStoreEmail(event.target.value)}
                     required
                   />
                 </div>
-                <button type="submit" className="abby-patch__button" disabled={savingStore}>
+                <button
+                  type="submit"
+                  className="abby-patch__button abby-patch__store-action-btn"
+                  disabled={savingStore}
+                >
                   {savingStore
                     ? 'Saving…'
                     : store
@@ -309,6 +384,7 @@ export default function StorePortal() {
                       value={fabricName}
                       onChange={(event) => setFabricName(event.target.value)}
                       placeholder="e.g. Meadow floral"
+                      enterKeyHint="next"
                     />
                   </div>
                   <div className="abby-patch__input-group abby-patch__input-group--full">
@@ -318,6 +394,7 @@ export default function StorePortal() {
                       type="number"
                       min="0"
                       step="0.01"
+                      inputMode="decimal"
                       value={pricePerYard}
                       onChange={(event) => setPricePerYard(event.target.value)}
                       required
@@ -327,6 +404,7 @@ export default function StorePortal() {
                     <label htmlFor="fabric-image">Fabric image</label>
                     <input
                       id="fabric-image"
+                      className="abby-patch__store-file-input"
                       type="file"
                       accept="image/*"
                       onChange={(event) => setImageFile(event.target.files?.[0] ?? null)}
@@ -351,7 +429,11 @@ export default function StorePortal() {
                     />
                   )}
 
-                  <button type="submit" className="abby-patch__button" disabled={uploading}>
+                  <button
+                    type="submit"
+                    className="abby-patch__button abby-patch__store-action-btn"
+                    disabled={uploading}
+                  >
                     {uploading ? 'Uploading…' : 'Add fabric to catalog'}
                   </button>
                 </form>
@@ -370,29 +452,132 @@ export default function StorePortal() {
                 <h2 className="abby-patch__section-title">
                   Your fabrics ({fabrics.length})
                 </h2>
+                <p className="abby-patch__tool-box-desc">
+                  Remove fabrics you no longer carry. Customers will stop seeing them in search.
+                </p>
                 {fabrics.length ? (
                   <ul className="abby-patch__store-fabric-list">
-                    {fabrics.map((fabric) => (
-                      <li key={fabric.id} className="abby-patch__store-fabric-card">
-                        <img src={fabric.imageUrl} alt={fabric.name} />
-                        <div>
-                          <strong>{fabric.name}</strong>
-                          <p>
-                            {fabric.primaryColor.toUpperCase()} · $
-                            {fabric.pricePerYard.toFixed(2)}/yd
-                            {fabric.motifWidthIn && fabric.motifHeightIn
-                              ? ` · print ${fabric.motifWidthIn}×${fabric.motifHeightIn}″`
-                              : ''}
-                          </p>
-                        </div>
-                      </li>
-                    ))}
+                    {fabrics.map((fabric) => {
+                      const confirming = confirmDeleteFabricId === fabric.id;
+                      const busy = deletingFabricId === fabric.id;
+
+                      return (
+                        <li key={fabric.id} className="abby-patch__store-fabric-card">
+                          <img src={fabric.imageUrl} alt="" />
+                          <div className="abby-patch__store-fabric-card-body">
+                            <strong>{fabric.name}</strong>
+                            <p>
+                              {fabric.primaryColor.toUpperCase()} · $
+                              {fabric.pricePerYard.toFixed(2)}/yd
+                              {fabric.motifWidthIn && fabric.motifHeightIn
+                                ? ` · print ${fabric.motifWidthIn}×${fabric.motifHeightIn}″`
+                                : ''}
+                            </p>
+
+                            {confirming ? (
+                              <div className="abby-patch__store-fabric-confirm">
+                                <p>Delete this fabric permanently?</p>
+                                <div className="abby-patch__store-fabric-actions">
+                                  <button
+                                    type="button"
+                                    className="abby-patch__button abby-patch__button--danger abby-patch__store-action-btn"
+                                    onClick={() => handleDeleteFabric(fabric)}
+                                    disabled={busy}
+                                  >
+                                    {busy ? 'Deleting…' : 'Yes, delete'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="abby-patch__button abby-patch__button--secondary abby-patch__store-action-btn"
+                                    onClick={() => setConfirmDeleteFabricId(null)}
+                                    disabled={busy}
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="abby-patch__store-fabric-actions">
+                                <button
+                                  type="button"
+                                  className="abby-patch__tool-button abby-patch__tool-button--danger abby-patch__store-touch-btn"
+                                  onClick={() => setConfirmDeleteFabricId(fabric.id)}
+                                  disabled={Boolean(deletingFabricId)}
+                                >
+                                  Delete fabric
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        </li>
+                      );
+                    })}
                   </ul>
                 ) : (
                   <p>No fabrics uploaded yet.</p>
                 )}
               </section>
             )}
+
+            <section className="abby-patch__panel abby-patch__store-section abby-patch__store-danger">
+              <h2 className="abby-patch__section-title">Delete account</h2>
+              <p className="abby-patch__tool-box-desc">
+                Permanently remove your store listing, all fabric uploads, and this sign-in. This
+                cannot be undone.
+              </p>
+
+              {!showAccountDelete ? (
+                <button
+                  type="button"
+                  className="abby-patch__button abby-patch__button--danger abby-patch__store-action-btn"
+                  onClick={() => {
+                    setShowAccountDelete(true);
+                    setAccountConfirmText('');
+                    setError('');
+                  }}
+                >
+                  Delete my store account
+                </button>
+              ) : (
+                <div className="abby-patch__store-account-delete">
+                  <p className="abby-patch__store-account-delete-warning">
+                    Type <strong>{accountConfirmTarget}</strong> to confirm.
+                  </p>
+                  <div className="abby-patch__input-group abby-patch__input-group--full">
+                    <label htmlFor="account-delete-confirm">Confirmation</label>
+                    <input
+                      id="account-delete-confirm"
+                      value={accountConfirmText}
+                      onChange={(event) => setAccountConfirmText(event.target.value)}
+                      autoComplete="off"
+                      spellCheck={false}
+                      placeholder={accountConfirmTarget}
+                    />
+                  </div>
+                  <div className="abby-patch__store-fabric-actions">
+                    <button
+                      type="button"
+                      className="abby-patch__button abby-patch__button--danger abby-patch__store-action-btn"
+                      onClick={handleDeleteAccount}
+                      disabled={deletingAccount || !accountConfirmMatches}
+                    >
+                      {deletingAccount ? 'Deleting account…' : 'Permanently delete account'}
+                    </button>
+                    <button
+                      type="button"
+                      className="abby-patch__button abby-patch__button--secondary abby-patch__store-action-btn"
+                      onClick={() => {
+                        setShowAccountDelete(false);
+                        setAccountConfirmText('');
+                      }}
+                      disabled={deletingAccount}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+            </section>
           </>
         )}
 

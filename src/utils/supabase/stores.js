@@ -55,6 +55,15 @@ export async function updateStore({ storeId, storeName, address, email }) {
   return data;
 }
 
+export async function deleteStore(storeId) {
+  const supabase = createClient();
+  const { error } = await supabase.from('stores').delete().eq('id', storeId);
+
+  if (error) {
+    throw error;
+  }
+}
+
 export async function listStores() {
   const supabase = createClient();
   const { data, error } = await supabase
