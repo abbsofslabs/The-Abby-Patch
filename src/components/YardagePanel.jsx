@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { formatCurrency } from '../utils/fabricPricing';
 import { formatCuttingInches, formatDimension, formatYards } from '../yardageCalculator';
+import SectionHeading from './SectionHeading';
 
 function YardagePanel({
   grid,
@@ -22,9 +23,31 @@ function YardagePanel({
       className="abby-patch__yardage abby-patch__panel"
       aria-label={showYardage ? 'Yardage calculator' : 'Download design'}
     >
-      <h2 className="abby-patch__section-title">
-        {showYardage ? 'Yardage calculator — front & back combined' : 'Download your design'}
-      </h2>
+      <SectionHeading
+        title={
+          showYardage ? 'Yardage calculator — front & back combined' : 'Download your design'
+        }
+        infoLabel={showYardage ? 'About yardage' : 'About downloading'}
+        info={
+          showYardage ? (
+            <>
+              <p>
+                This lists how much fabric to buy and what sizes to cut. Front and back are added
+                together.
+              </p>
+              <p>
+                For triangles: cut the square size shown, then cut that square once from corner to
+                corner — one square makes two triangles.
+              </p>
+            </>
+          ) : (
+            <p>
+              When your quilt has color, download a PDF pattern. After the first download, this box
+              also shows how much fabric you need.
+            </p>
+          )
+        }
+      />
 
       {!showYardage && (
         <p className="abby-patch__yardage-empty">

@@ -529,6 +529,137 @@
   text-transform: uppercase;
 }
 
+.abby-patch__section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.45rem;
+  margin: 0 0 0.75rem;
+  position: relative;
+  width: 100%;
+}
+
+.abby-patch__section-heading .abby-patch__section-title {
+  margin: 0;
+  flex: 0 1 auto;
+}
+
+.abby-patch__section-heading--compact {
+  margin-bottom: 0.35rem;
+  justify-content: flex-start;
+}
+
+.abby-patch__section-heading--compact .abby-patch__section-title {
+  text-align: left;
+  font-size: 0.92rem;
+}
+
+.abby-patch__section-heading--inline {
+  width: auto;
+  margin: 0;
+  justify-content: flex-start;
+}
+
+.abby-patch__info-tip {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  z-index: 2;
+}
+
+.abby-patch__info-tip-button {
+  width: 1.7rem;
+  height: 1.7rem;
+  min-width: 1.7rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--brown);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--brown);
+  font-family: 'Libre Baskerville', Georgia, serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.abby-patch__info-tip-button:hover,
+.abby-patch__info-tip-button--open {
+  background: var(--cream);
+  border-color: var(--sage-dark);
+  color: var(--sage-dark);
+}
+
+.abby-patch__info-tip-panel {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  width: min(18.5rem, calc(100vw - 2.5rem));
+  padding: 0.8rem 0.9rem;
+  background: #fffef8;
+  border: 1.5px solid var(--brown);
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(61, 46, 38, 0.16);
+  text-align: left;
+  font-family: 'Source Sans 3', system-ui, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.45;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--brown-mid);
+}
+
+.abby-patch__info-tip-panel p {
+  margin: 0 0 0.55rem;
+}
+
+.abby-patch__info-tip-panel p:last-of-type {
+  margin-bottom: 0.7rem;
+}
+
+.abby-patch__info-tip-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.1rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--brown);
+  background: transparent;
+  color: var(--brown);
+  font-family: 'Source Sans 3', system-ui, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.abby-patch__info-tip-close:hover {
+  background: rgba(61, 46, 38, 0.06);
+}
+
+@media (max-width: 639px) {
+  .abby-patch__info-tip-panel {
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(19rem, calc(100vw - 2rem));
+  }
+
+  .abby-patch__section-heading--compact .abby-patch__info-tip-panel {
+    left: 0;
+    transform: none;
+  }
+}
+
 .abby-patch__controls {
   display: flex;
   flex-direction: column;

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import SectionHeading from './SectionHeading';
 import { fetchFabricsForStore, mapFabricRow } from '../utils/supabase/fabrics';
 import { listStores } from '../utils/supabase/stores';
 
@@ -113,10 +114,24 @@ export default function StoreFabricBrowser({
 
   return (
     <section className="abby-patch__store-browser abby-patch__panel">
-      <h2 className="abby-patch__section-title">Shop store fabrics</h2>
+      <SectionHeading
+        title="Shop store fabrics"
+        infoLabel="About store fabrics"
+        info={
+          <>
+            <p>
+              Search for a quilt shop by name, then tap a fabric photo. That fabric becomes your
+              paint brush on the grid.
+            </p>
+            <p>
+              The fabric’s main color and print will show on each block you paint. Pricing appears
+              later in the yardage calculator.
+            </p>
+          </>
+        }
+      />
       <p className="abby-patch__tool-box-desc">
-        Search for a quilt shop by name, then pick a fabric to paint with on the grid. Pricing will
-        show in your yardage calculator.
+        Search for a quilt shop by name, then pick a fabric to paint with on the grid.
       </p>
 
       <div className="abby-patch__store-search-wrap">
