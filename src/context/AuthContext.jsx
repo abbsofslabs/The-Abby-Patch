@@ -7,6 +7,7 @@ import {
   useState,
 } from 'react';
 import { getAuthRedirectUrl } from '../utils/authRedirect';
+import { deleteOwnAccount } from '../utils/supabase/account';
 import { createClient, isSupabaseConfigured } from '../utils/supabase/client';
 import { ensureProfile, fetchProfile } from '../utils/supabase/profiles';
 
@@ -151,6 +152,16 @@ export function AuthProvider({ children }) {
     setProfile(null);
   }, []);
 
+  const deleteAccount = useCallback(async () => {
+    if (!user?.id) {
+      throw new Error('Not signed in.');
+    }
+
+    await deleteOwnAccount(user.id);
+    setUser(null);
+    setProfile(null);
+  }, [user]);
+
   const value = useMemo(
     () => ({
       user,
@@ -160,9 +171,10 @@ export function AuthProvider({ children }) {
       signIn,
       signUp,
       signOut,
+      deleteAccount,
       refreshProfile,
     }),
-    [user, profile, loading, signIn, signUp, signOut, refreshProfile]
+    [user, profile, loading, signIn, signUp, signOut, deleteAccount, refreshProfile]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

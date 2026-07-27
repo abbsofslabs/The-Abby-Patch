@@ -24,6 +24,32 @@ create policy "Profiles are updatable by owner"
   on public.profiles for update
   using (auth.uid() = id);
 
+create policy "Profiles are deletable by owner"
+  on public.profiles for delete
+  using (auth.uid() = id);
+
+-- Delete the signed-in auth user. Cascades profiles → stores → fabrics / saved_designs.
+-- Also see store-account-deletion.sql for applying this to an existing project.
+create or replace function public.delete_own_account()
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  uid uuid := auth.uid();
+begin
+  if uid is null then
+    raise exception 'Not authenticated';
+  end if;
+
+  delete from auth.users where id = uid;
+end;
+$$;
+
+revoke all on function public.delete_own_account() from public;
+grant execute on function public.delete_own_account() to authenticated;
+
 -- Auto-create profile when a user signs up (runs as security definer, bypasses RLS).
 -- Role comes from signUp metadata: options.data.role ('customer' | 'store').
 create or replace function public.handle_new_user()
@@ -73,6 +99,10 @@ create policy "Store owners can insert their store"
 
 create policy "Store owners can update their store"
   on public.stores for update
+  using (auth.uid() = owner_id);
+
+create policy "Store owners can delete their store"
+  on public.stores for delete
   using (auth.uid() = owner_id);
 
 -- Fabrics listed by stores

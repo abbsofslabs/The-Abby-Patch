@@ -1,5 +1,6 @@
 import { memo, useCallback, useRef } from 'react';
 import QuiltGrid from './QuiltGrid';
+import SectionHeading from './SectionHeading';
 
 /**
  * Large 1×N strip editor for a border depth cross-section
@@ -115,8 +116,8 @@ function BorderStripEditor({
       <p className="abby-patch__border-strip-hint">
         Left = outer edge of the quilt, right = toward the center. Paint each
         layer, then apply — it fills a {strip.columns}-block-wide frame. Same
-        colors merge into one strip; different colors stay separate. Right-click
-        a block for a diagonal cut.
+        colors merge into one strip; different colors stay separate. Use Cut
+        triangle on the main quilt (or right-click here) for a diagonal cut.
       </p>
       <div className="abby-patch__border-strip-editor">
         <div className="abby-patch__border-strip-labels" aria-hidden="true">
@@ -172,12 +173,29 @@ function BorderToolPanel({
 }) {
   return (
     <section className="abby-patch__border-tool abby-patch__panel" aria-label="Border tool">
-      <h2 className="abby-patch__section-title">Border tool</h2>
+      <SectionHeading
+        title="Border tool"
+        infoLabel="About the border tool"
+        info={
+          <>
+            <p>
+              A border is the frame around your quilt. First choose how many blocks wide that
+              frame should be.
+            </p>
+            <p>
+              Paint the little strip to show each layer of the border (outside on the left,
+              toward the center on the right). Then tap Apply border to wrap it around the quilt.
+            </p>
+            <p>
+              Matching colors in the strip become one continuous strip of fabric. Different colors
+              stay as separate strips.
+            </p>
+          </>
+        }
+      />
       <p className="abby-patch__tool-box-desc">
-        Choose how many blocks wide the border should be (for example 4), paint
-        that cross-section, then apply it as a thick frame around the quilt.
-        Matching colors merge into one strip automatically; different colors stay
-        as separate strips. Once applied, paste-across leaves the border alone.
+        Choose how many blocks wide the border should be, paint that cross-section, then apply it
+        as a frame around the quilt.
       </p>
 
       <label className="abby-patch__border-check">

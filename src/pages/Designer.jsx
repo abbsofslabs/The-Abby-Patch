@@ -9,6 +9,7 @@ import PaywallModal from '../components/PaywallModal';
 import PaletteSwatch from '../components/PaletteSwatch';
 import QuiltGrid from '../components/QuiltGrid';
 import SavedDesignsPanel from '../components/SavedDesignsPanel';
+import SectionHeading from '../components/SectionHeading';
 import StoreFabricBrowser from '../components/StoreFabricBrowser';
 import YardagePanel from '../components/YardagePanel';
 import { useAuth } from '../context/AuthContext';
@@ -1216,6 +1217,69 @@ function Designer({ demoMode = false }) {
     setSelectionMode(false);
   }, [activeSide]);
 
+  const handleCutTriangle = useCallback(() => {
+    setSides((prev) => {
+      const side = prev[activeSide];
+      if (!side.selectedBlocks.length) {
+        window.alert('Select a block first, then cut it into a triangle.');
+        return prev;
+      }
+
+      const indices = [
+        ...new Set(
+          side.selectedBlocks.map((key) =>
+            typeof key === 'number' ? key : parsePieceKey(key).index
+          )
+        ),
+      ];
+
+      let merges = side.merges;
+      let cellMergeIds = side.cellMergeIds;
+      let pieceMergeIds = side.pieceMergeIds;
+      const nextDiagonals = [...side.cellDiagonals];
+      const nextColorsB = [...side.cellColorsB];
+      const nextFabricIdsB = [...side.cellFabricIdsB];
+
+      indices.forEach((index) => {
+        const dissolved = dissolveMergesTouchingPieces(merges, pieceMergeIds, [
+          { index, half: null },
+        ]);
+        merges = dissolved.merges;
+        cellMergeIds = dissolved.cellMergeIds;
+        pieceMergeIds = dissolved.pieceMergeIds;
+
+        // Fresh cut → \, next press flips /, then clears — same as right-click.
+        const nextDiagonalValue = nextDiagonal(nextDiagonals[index] ?? null);
+        nextDiagonals[index] = nextDiagonalValue;
+        if (nextDiagonalValue) {
+          nextColorsB[index] = side.cellColors[index];
+          nextFabricIdsB[index] = side.cellFabricIds[index];
+        } else {
+          nextColorsB[index] = null;
+          nextFabricIdsB[index] = null;
+        }
+      });
+
+      const indexSet = new Set(indices);
+      return {
+        ...prev,
+        [activeSide]: {
+          ...side,
+          merges,
+          cellMergeIds,
+          pieceMergeIds,
+          cellDiagonals: nextDiagonals,
+          cellColorsB: nextColorsB,
+          cellFabricIdsB: nextFabricIdsB,
+          selectedBlocks: side.selectedBlocks.filter((key) => {
+            const index = typeof key === 'number' ? key : parsePieceKey(key).index;
+            return !indexSet.has(index);
+          }),
+        },
+      };
+    });
+  }, [activeSide]);
+
   const handleQuiltWidthChange = useCallback((event) => {
     setQuiltWidth(event.target.value);
     setQuiltSizePreset('custom');
@@ -1684,6 +1748,23 @@ function Designer({ demoMode = false }) {
           <>
         <section className="abby-patch__controls abby-patch__panel">
           <div className="abby-patch__setup">
+            <SectionHeading
+              title="Quilt setup"
+              infoLabel="About quilt setup"
+              info={
+                <>
+                  <p>
+                    Pick how big the finished quilt should be. Block size is one square on the
+                    grid.
+                  </p>
+                  <p>
+                    Seam allowance is the little extra fabric added when you sew pieces together.
+                    Bolt width is how wide your fabric comes off the bolt.
+                  </p>
+                  <p>Tap Generate grid (or Resize grid) when you are ready to start designing.</p>
+                </>
+              }
+            />
             <div className="abby-patch__input-group abby-patch__input-group--full">
               <label htmlFor="quilt-size-preset">Quilt size</label>
               <select
@@ -1854,7 +1935,22 @@ function Designer({ demoMode = false }) {
                 <div className="abby-patch__sidebar">
               <section className="abby-patch__tools abby-patch__panel">
                 <div className="abby-patch__palette-panel">
-                  <h2 className="abby-patch__section-title">Choose a fabric — {activeSideLabel}</h2>
+                  <SectionHeading
+                    title={`Choose a fabric — ${activeSideLabel}`}
+                    infoLabel="About choosing fabric"
+                    info={
+                      <>
+                        <p>
+                          Tap a color swatch (or make a custom color), then tap squares on the quilt
+                          to paint them. Drag to paint many at once.
+                        </p>
+                        <p>
+                          If a square is cut into triangles, each half paints separately — tap the
+                          half you want to color.
+                        </p>
+                      </>
+                    }
+                  />
                   <div className="abby-patch__palette" role="listbox" aria-label="Fabric colors">
                     {FABRIC_PALETTE.map(({ name, hex, light }) => (
                       <PaletteSwatch
@@ -1940,6 +2036,26 @@ function Designer({ demoMode = false }) {
                 </div>
 
                 <div className="abby-patch__tool-actions">
+                  <SectionHeading
+                    title="Paint tools"
+                    className="abby-patch__section-heading--compact"
+                    infoLabel="About paint tools"
+                    info={
+                      <>
+                        <p>
+                          Paint is the default: tap or drag on the grid to fill blocks with your
+                          chosen fabric.
+                        </p>
+                        <p>
+                          Eraser removes color. Clear empties this whole side so you can start over.
+                        </p>
+                        <p>
+                          Tip: drag across same-color shapes (including triangle halves) to merge
+                          them while painting.
+                        </p>
+                      </>
+                    }
+                  />
                   <button
                     type="button"
                     className={`abby-patch__tool-button ${eraserMode ? 'abby-patch__tool-button--active' : ''}`}
@@ -1957,15 +2073,24 @@ function Designer({ demoMode = false }) {
                   </button>
                   <p className="abby-patch__tool-hint">
                     {eraserMode
-                      ? 'Eraser on — click or drag to remove color'
-                      : 'Click or drag to paint (triangle halves paint separately). Drag across same-color shapes — including triangle halves — to merge them. Right click cuts a diagonal.'}
+                      ? 'Eraser on — tap or drag to remove color'
+                      : 'Tap or drag to paint. Use Cut triangle (or right-click) to split a block.'}
                   </p>
                 </div>
               </section>
 
               {colorLegend.length > 0 && (
                 <section className="abby-patch__legend abby-patch__panel" aria-label="Color legend">
-                  <h2 className="abby-patch__section-title">Color palette — {activeSideLabel}</h2>
+                  <SectionHeading
+                    title={`Color palette — ${activeSideLabel}`}
+                    infoLabel="About the color palette"
+                    info={
+                      <p>
+                        This list shows every color on this side and how many blocks use it. It
+                        updates as you paint.
+                      </p>
+                    }
+                  />
                   <ul className="abby-patch__legend-list">
                     {colorLegend.map(([color, count]) => (
                       <li key={color} className="abby-patch__legend-item">
@@ -1987,9 +2112,23 @@ function Designer({ demoMode = false }) {
 
                 <div className="abby-patch__canvas">
               <section className="abby-patch__grid-wrapper abby-patch__panel">
-                <h2 className="abby-patch__section-title abby-patch__grid-title">
-                  {activeSideLabel} side
-                </h2>
+                <SectionHeading
+                  title={`${activeSideLabel} side`}
+                  className="abby-patch__grid-title"
+                  infoLabel="About the quilt grid"
+                  info={
+                    <>
+                      <p>
+                        This is your quilt {activeSideLabel.toLowerCase()}. Tap blocks to paint
+                        them with the fabric you picked.
+                      </p>
+                      <p>
+                        To make triangles: turn on Select, tap a block, then tap Cut triangle. On a
+                        computer you can also right-click a block to cut it.
+                      </p>
+                    </>
+                  }
+                />
                 <QuiltGrid
                   rows={grid.rows}
                   columns={grid.columns}
@@ -2020,12 +2159,33 @@ function Designer({ demoMode = false }) {
                   className="abby-patch__tool-box abby-patch__panel"
                   aria-label="Blocks and patterns"
                 >
-                  <h2 className="abby-patch__section-title">Blocks &amp; patterns — {activeSideLabel}</h2>
+                  <SectionHeading
+                    title={`Blocks & patterns — ${activeSideLabel}`}
+                    infoLabel="About blocks and patterns"
+                    info={
+                      <>
+                        <p>
+                          Select lets you tap blocks (or triangle halves) to pick them. Select all
+                          grabs every colored shape.
+                        </p>
+                        <p>
+                          Merge sticks touching same-color pieces into one bigger piece. Unmerge
+                          splits them back apart.
+                        </p>
+                        <p>
+                          Cut triangle splits a selected square into two triangles so each half can
+                          be a different color. Press again to flip the cut, then again to undo it.
+                        </p>
+                        <p>
+                          Copy pattern remembers your selection. Paste across quilt repeats it over
+                          the whole side.
+                        </p>
+                      </>
+                    }
+                  />
                   <p className="abby-patch__tool-box-desc">
-                    Merge joins same-color shapes that touch — whole blocks or triangle
-                    halves. Whole-block merges must form a rectangle; triangle merges can
-                    be any connected shape. Copy and paste tiles colors, diagonals, and
-                    merges across the quilt.
+                    Select blocks, then merge, cut into triangles, or copy and paste the pattern
+                    across the quilt.
                   </p>
                   <div className="abby-patch__tool-box-controls">
                     <button
@@ -2071,6 +2231,14 @@ function Designer({ demoMode = false }) {
                     <button
                       type="button"
                       className="abby-patch__tool-button"
+                      onClick={handleCutTriangle}
+                      disabled={!selectedBlocks.length}
+                    >
+                      Cut triangle
+                    </button>
+                    <button
+                      type="button"
+                      className="abby-patch__tool-button"
                       onClick={handleCopyPattern}
                       disabled={!selectedBlocks.length}
                     >
@@ -2089,12 +2257,8 @@ function Designer({ demoMode = false }) {
                     {copiedPattern
                       ? `${copiedPattern.width}×${copiedPattern.height} pattern ready to paste.`
                       : selectedBlocks.length > 0
-                        ? `${selectedBlocks.length} selected — ${
-                            selectionInfo.mergeableCount >= 2
-                              ? 'merge, copy, or paste.'
-                              : 'copy or paste (merging needs 2+ shapes).'
-                          }`
-                        : 'Turn on Select, then click blocks or triangle halves.'}
+                        ? `${selectedBlocks.length} selected — merge, cut triangle, copy, or paste.`
+                        : 'Turn on Select, then tap blocks or triangle halves.'}
                   </p>
                 </section>
 

@@ -5,6 +5,7 @@ import {
   listSavedDesigns,
   renameSavedDesign,
 } from '../utils/supabase/designs';
+import InfoTip from './InfoTip';
 
 function formatUpdatedAt(value) {
   if (!value) {
@@ -109,7 +110,15 @@ function SavedDesignsPanel({ userId, activeDesignId, onOpenDesign, onDesignDelet
   return (
     <section className="abby-patch__saved abby-patch__panel" aria-label="Saved patterns">
       <div className="abby-patch__saved-header">
-        <h2 className="abby-patch__section-title">My patterns</h2>
+        <div className="abby-patch__section-heading abby-patch__section-heading--inline">
+          <h2 className="abby-patch__section-title">My patterns</h2>
+          <InfoTip label="About saved patterns">
+            <p>
+              These are quilts you saved to your account. Open one to keep editing, rename it, or
+              delete it if you do not need it anymore.
+            </p>
+          </InfoTip>
+        </div>
         <button
           type="button"
           className="abby-patch__tool-button"

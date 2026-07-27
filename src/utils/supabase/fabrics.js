@@ -3,6 +3,35 @@ import { createClient } from './client';
 const FABRIC_COLUMNS =
   'id, store_id, name, image_url, price_per_yard, primary_color, motif_width_in, motif_height_in, created_at';
 
+const FABRIC_IMAGES_MARKER = '/object/public/fabric-images/';
+
+/**
+ * Extract the storage object path from a fabric-images public URL.
+ * Returns null when the URL is not a recognizable fabric-images path.
+ */
+export function fabricImagePathFromUrl(imageUrl) {
+  if (!imageUrl || typeof imageUrl !== 'string') {
+    return null;
+  }
+
+  const markerIndex = imageUrl.indexOf(FABRIC_IMAGES_MARKER);
+  if (markerIndex === -1) {
+    return null;
+  }
+
+  const pathAndQuery = imageUrl.slice(markerIndex + FABRIC_IMAGES_MARKER.length);
+  const path = pathAndQuery.split('?')[0].split('#')[0];
+  if (!path) {
+    return null;
+  }
+
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return path;
+  }
+}
+
 export async function fetchFabricsForStore(storeId) {
   const supabase = createClient();
   const { data, error } = await supabase
@@ -47,6 +76,41 @@ export async function createFabric({
   }
 
   return data;
+}
+
+export async function deleteFabric(fabricId) {
+  const supabase = createClient();
+  const { error } = await supabase.from('fabrics').delete().eq('id', fabricId);
+
+  if (error) {
+    throw error;
+  }
+}
+
+export async function deleteFabricImage(imageUrl) {
+  const path = fabricImagePathFromUrl(imageUrl);
+  if (!path) {
+    return;
+  }
+
+  const supabase = createClient();
+  const { error } = await supabase.storage.from('fabric-images').remove([path]);
+
+  if (error) {
+    // Image cleanup is best-effort; the catalog row is the source of truth.
+    console.warn('Unable to delete fabric image from storage:', error.message || error);
+  }
+}
+
+export async function deleteFabricWithImage(fabric) {
+  if (!fabric?.id) {
+    throw new Error('Fabric id is required.');
+  }
+
+  await deleteFabric(fabric.id);
+  if (fabric.imageUrl) {
+    await deleteFabricImage(fabric.imageUrl);
+  }
 }
 
 export async function uploadFabricImage(ownerId, file) {

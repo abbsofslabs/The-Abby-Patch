@@ -164,8 +164,8 @@ export default function FabricMotifEditor({
 
       <p className="abby-patch__motif-hint">
         {mode === 'eyedropper'
-          ? 'Click the main color on the photo.'
-          : 'Drag a box around one full repeat of the print (the block that tiles).'}
+          ? 'Tap the main color on the photo.'
+          : 'Drag with your finger or mouse to box one full repeat of the print (the block that tiles).'}
       </p>
 
       <div
@@ -216,6 +216,7 @@ export default function FabricMotifEditor({
             type="number"
             min="0.25"
             step="0.25"
+            inputMode="decimal"
             value={motifWidthIn}
             onChange={(event) => onMotifWidthChange(event.target.value)}
             required
@@ -228,6 +229,7 @@ export default function FabricMotifEditor({
             type="number"
             min="0.25"
             step="0.25"
+            inputMode="decimal"
             value={motifHeightIn}
             onChange={(event) => onMotifHeightChange(event.target.value)}
             required
