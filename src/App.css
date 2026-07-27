@@ -500,6 +500,14 @@
   margin-bottom: 1rem;
 }
 
+.abby-patch__section-heading.abby-patch__grid-title {
+  margin-bottom: 1rem;
+}
+
+.abby-patch__tool-actions .abby-patch__section-heading {
+  width: 100%;
+}
+
 .abby-patch__logo {
   width: min(220px, 55vw);
   height: auto;
